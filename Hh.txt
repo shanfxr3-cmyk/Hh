@@ -1,0 +1,45 @@
+NEW SESSION BRIEF: Coastline: Vicio Bay (Godot 4, Android)
+
+Repo: branch dev, version 0.5.0-p3. Phases 0-2 are accepted and must
+keep working: build pipeline, release signing, controls, presets (LOW
+holds 30 fps on my Poco M6 Pro 5G), weather and sky.
+Problem: the Phase 3 district is broken on my phone. Buildings have no
+walls and roads look unfinished. FPS is fine. Do not trust the current
+district generator.
+
+DO THIS, IN ORDER:
+0. Tag the current HEAD `p3-before-rebuild` and work on branch
+   `rebuild-p3`. Never stage opencode.json. Read AGENTS.md, ROADMAP,
+   BUGS and LIMITS first.
+1. Diagnose briefly: log bugs for the missing walls and unfinished
+   roads and find the real cause. Add street-level CI screenshots
+   (eye-height camera facing a building and a road, LOW preset) and
+   inspect them before changing code.
+2. Rebuild the district geometry from scratch where needed. You may
+   replace district_generator.gd, district_chunk.gd and
+   road_network.gd entirely. Keep the JSON data and the
+   streaming/navmesh structure if they work.
+   - Buildings: closed solids with outward-facing walls, roof and
+     floor. On LOW use a double-sided material as a safety net and
+     simple window textures, not fragile shader tricks.
+   - Roads: continuous ribbons with proper intersections and end caps,
+     seamless across 128 m chunk borders, with sidewalks and markings.
+   - Streaming: the LOW radius must hide chunk edges (distance fog or
+     a cheap far layer). Never discard a chunk the player can see.
+3. Add tests that would have caught this to validate.sh: every
+   building has outward walls and a roof, roads are continuous across
+   chunk borders, and no visible gaps from 3 street-level cameras.
+4. Validate, push, get CI green, then STOP and ask me to phone-test.
+   Report what changed and ask for my DBG numbers (fps, ms, draw
+   calls, resolution). Do not mark anything passed without my phone
+   result.
+
+AFTER I APPROVE: continue the roadmap one phase at a time (P4 cars and
+traffic, P5 weapons and combat, P6 pedestrians and police, and so on).
+Work in sub-steps of about 20 minutes, each with: validate, CI, phone
+test, ROADMAP update. LOW must stay at 30 fps on my phone. Richer
+versions go on MEDIUM, HIGH and ULTRA only.
+
+RULES: no placeholders or fake features. Fix forward or revert to the
+tag. Keep replies short. Update ROADMAP and BUGS after every
+sub-step. Original assets and fictional brands only.
